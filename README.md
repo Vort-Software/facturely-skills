@@ -30,8 +30,9 @@ In Claude Code:
 
 Or copy `plugins/facturely-migration/skills/migrate-from-fop` into `.claude/skills/` of your project (or `~/.claude/skills/`).
 
-The scanner needs Python 3 (standard library only); the comparison needs `pypdf` (`pip install pypdf`). Converting documents
-needs Facturely: a free trial is at <https://facturely.io> (without a license key the output carries a watermark).
+The scanner needs Python 3 (standard library only); the comparison needs `pypdf` (`pip install "pypdf[crypto]"`). Converting documents
+needs Facturely: the .NET package is on nuget.org (`dotnet add package Facturely.XmlServer`), a free trial is at <https://facturely.io>
+(without a license key compare test runs: a normal conversion then gives trial images of the first pages).
 
 ## Use the scripts without Claude
 

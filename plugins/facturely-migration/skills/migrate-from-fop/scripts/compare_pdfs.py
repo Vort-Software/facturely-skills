@@ -16,9 +16,11 @@ from collections import Counter
 try:
     from pypdf import PdfReader
 except ImportError:
-    sys.exit("pypdf is required: pip install pypdf")
+    sys.exit("pypdf is required: pip install \"pypdf[crypto]\"")
 
 WATERMARK_HINTS = ("evaluation", "facturely")
+# the mark of a Facturely test run (convert without a license key as a test run to compare: see reference/calling.md)
+TEST_RUN_MARK = re.compile(r"^\s*(TEST|TEST RUN - not a valid document)\s*$", re.M)
 
 
 def pdfs(folder):
@@ -40,7 +42,7 @@ def info(path):
         h = float(page.mediabox.height)
         sizes["%.0fx%.0f pt" % (w, h)] += 1
         try:
-            text = page.extract_text() or ""
+            text = TEST_RUN_MARK.sub("", page.extract_text() or "")
         except Exception:
             text = ""
         for word in re.findall(r"\w+", text.lower()):
@@ -71,6 +73,10 @@ def main():
             continue
         for hint in WATERMARK_HINTS:
             wr.pop(hint, None)
+        if pr <= 4 and not wr and wl:
+            notes.append("- `%s`: the Facturely PDF has no text - evaluation output (page images of the first 3 pages); convert it "
+                         "with a license key or as a test run" % key)
+            continue
         common = sum((wl & wr).values())
         total = max(sum(wl.values()), 1)
         only_fop = [w for w, _ in (wl - wr).most_common(8)]

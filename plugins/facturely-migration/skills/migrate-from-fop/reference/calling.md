@@ -5,7 +5,11 @@ Typical FOP code: `FopFactory.newInstance(...)`, `fopFactory.newFop(MimeConstant
 
 ## Option A - .NET: Facturely.XmlServer
 
-NuGet package `Facturely.XmlServer` (net8.0 and net10.0; Windows, Linux, macOS; managed code only).
+NuGet package `Facturely.XmlServer` on nuget.org (net8.0 and net10.0; Windows, Linux, macOS; managed code only):
+
+```
+dotnet add package Facturely.XmlServer
+```
 
 ```csharp
 using Facturely.XmlServer;
@@ -13,7 +17,7 @@ using Facturely.XmlServer;
 // once per process (ASP.NET Core: register as a singleton); thread-safe
 var service = new FacturelyService(new FacturelyOptions
 {
-    LicenseKey = Environment.GetEnvironmentVariable("FACTURELY_LICENSE"), // none: evaluation mode (watermark)
+    LicenseKey = Environment.GetEnvironmentVariable("FACTURELY_LICENSE"), // none: evaluation mode (trial output, see below)
     FontsPath = "/app/fonts",                                            // optional, see fonts.md
 });
 
@@ -26,6 +30,20 @@ ConvertResult fo = await service.ConvertDocumentAsync(File.ReadAllBytes("doc.fo"
 
 if (!r.Success) foreach (var e in r.Errors) Console.Error.WriteLine(e.Text);
 else File.WriteAllBytes("out.pdf", r.Pdf);
+```
+
+Without a license key a converted PDF is the evaluation output: each page an image with a trial mark, at most the first 3
+pages plus a placeholder page, no embedded files, no PDF/A / PDF/UA claim. To compare with FOP without a key, use a **test run**:
+the full document as a normal vector PDF with "TEST" on every page (AES-256 encrypted, no password needed to open it).
+
+```csharp
+// XML + XSLT
+ConvertResult t = await service.TestRunAsync(template, File.ReadAllBytes("data.xml"), new ConvertOptions { Format = "pdf" });
+
+// XSL-FO
+var doc = service.CreateDocument("pdf", new DocumentOptions { TestRun = true });
+await doc.AppendDocumentAsync(File.ReadAllBytes("doc.fo"), InputKind.Fo);
+ConvertResult tf = await doc.SaveAsync();
 ```
 
 - `TemplateTrust.BuiltIn` is for stylesheets your team wrote; stylesheets or FO from end users run in the sandbox

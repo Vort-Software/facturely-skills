@@ -1,6 +1,6 @@
 {
   "name": "facturely-migration",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Migrate XSL-FO projects from Apache FOP to Facturely (Facturely.XmlServer for .NET or the Facturely cloud API).",
   "author": {
     "name": "Vort Software LLC",

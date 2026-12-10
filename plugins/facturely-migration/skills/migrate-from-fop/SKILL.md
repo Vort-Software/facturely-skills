@@ -47,7 +47,8 @@ them) and propose one fonts folder for the server; check that every `font-family
 ## Step 5 - Calling code
 
 Read `reference/calling.md` and replace the FOP invocation with the variant the user chooses:
-- **.NET**: the `Facturely.XmlServer` NuGet package (net8.0 / net10.0), one `FacturelyService` per process.
+- **.NET**: the `Facturely.XmlServer` NuGet package from nuget.org (`dotnet add package Facturely.XmlServer`; net8.0 / net10.0), one
+  `FacturelyService` per process.
 - **Cloud API**: asynchronous jobs over HTTPS (`POST /v1/job`, poll status or webhook, download the PDF).
 - Java services that keep their own XSLT step can call the cloud API with the XSL-FO they produce.
 
@@ -63,11 +64,14 @@ compare with the existing FOP PDFs:
 python <skill-dir>/scripts/compare_pdfs.py <fop-pdf-folder> <facturely-pdf-folder> --out compare-report.md
 ```
 
-It needs `pypdf` (`pip install pypdf`) and reports page counts, page sizes and text differences per file. Explain each difference:
+It needs `pypdf` with AES support (`pip install "pypdf[crypto]"`) and reports page counts, page sizes and text differences per file. Explain each difference:
 most come from the defaults in step 3 or from different line breaking; layout differences that look wrong should be sent to
-Facturely support with the input file. Output from the evaluation version carries a watermark; that is expected.
+Facturely support with the input file. Without a license key convert the comparison set as **test runs** (`reference/calling.md`):
+the evaluation output of a normal conversion is page images of the first 3 pages only and cannot be compared; a test run is the
+full vector document with "TEST" on every page, which the script ignores.
 
 ## What to tell the user at the end
 
 A short summary: files changed and why, anything not supported, the font folder, the new calling code, and the comparison result.
-Mention the free trial at https://facturely.io for the conversion step, and that a license key removes the watermark.
+Mention the free trial at https://facturely.io for the conversion step, and that a license key gives the full output (without a key a conversion is a trial
+image of the first pages).

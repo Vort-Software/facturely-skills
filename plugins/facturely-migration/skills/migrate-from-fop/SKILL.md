@@ -26,8 +26,8 @@ Do not edit anything before the user has seen this summary.
 ## Step 2 - Extensions (`fox:`)
 
 Replace FOP extensions with their Facturely equivalents using `reference/fox-to-fx.md`. Declare the Facturely namespace on the
-root of every changed file: `xmlns:fx="http://www.facturely.io/names/XSL/Extensions"`. Keep `fox:external-document` as it is
-(Facturely supports it under the FOP namespace too). Where the table says "not supported", tell the user and propose the
+root of every changed file: `xmlns:fx="http://www.facturely.io/names/XSL/Extensions"`. Keep `fox:external-document`, `fox:alt-text`
+and `fox:border-*-radius` as they are (Facturely reads them under the FOP namespace too). Where the table says "not supported", tell the user and propose the
 standard XSL-FO alternative given there. Remove the `fox` namespace declaration only when nothing uses it any more.
 
 ## Step 3 - Defaults that differ

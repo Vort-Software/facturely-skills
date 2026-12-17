@@ -27,9 +27,9 @@ TEXT_EXT = {".fo", ".xsl", ".xslt", ".xml", ".xconf", ".java", ".kt", ".groovy",
 MAX_BYTES = 20 * 1024 * 1024
 
 FOX_MAP = {
-    "alt-text": "fx:alttext",
+    "alt-text": "unchanged (or fx:alttext)",
     "header": "fx:headers / fx:scope",
-    "transform": "fx:transform (+ fx:transform-origin)",
+    "transform": "fx:transform + fx:transform-origin=\"0 0\"; translate() lengths are millipoints in FOP",
     "bleed": "fx:bleed", "crop-offset": "fx:crop-offset", "crop-box": "fx:printer-marks",
     "disable-column-balancing": "fx:column-fill",
     "orphan-content-limit": "fx:table-row-orphans (rows, not length)",
@@ -44,7 +44,7 @@ def fox_equivalent(local):
     if local in FOX_MAP:
         return FOX_MAP[local]
     if local.startswith("border-") and "radius" in local:
-        return "fx:border-radius"
+        return "unchanged (or fx:border-radius)"
     return "no direct equivalent - see reference/fox-to-fx.md"
 
 
@@ -122,7 +122,7 @@ def scan_markup(path, text, rel, rep):
                                               "what": "page master without page-width/page-height: FOP 8.26x11in, Facturely A4"})
         for m in re.finditer(r'\bborder(?:-[a-z]+)*(?:-width)?\s*=\s*["\'][^"\']*\b(thin|medium|thick)\b', text):
             entry["defaults"].append({"line": line_of(text, m.start()),
-                                      "what": "border keyword '%s': FOP thin 0.5 / medium 1 / thick 2 pt, Facturely medium 3pt" % m.group(1)})
+                                      "what": "border keyword '%s': FOP thin 0.5 / medium 1 / thick 2 pt, Facturely thin 1 / medium 3 / thick 5 pt" % m.group(1)})
     for m in re.finditer(r'font-family\s*=\s*["\']([^"\']+)["\']', text):
         for fam in m.group(1).split(","):
             fam = fam.strip().strip("'\"")

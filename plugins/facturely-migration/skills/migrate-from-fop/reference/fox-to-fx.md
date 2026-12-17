@@ -4,14 +4,15 @@ FOP namespace: `http://xmlgraphics.apache.org/fop/extensions` (very old template
 Facturely namespace: `xmlns:fx="http://www.facturely.io/names/XSL/Extensions"`.
 
 Facturely ignores unknown extension attributes safely (the template does not fail), and skips unknown extension elements with a
-warning. So an unconverted `fox:` attribute is silently without effect - convert every one the scanner reports.
+warning. So an unknown `fox:` attribute is silently without effect. Facturely.XmlServer 1.0.1 and later reads a few FOP attributes under
+their own name (marked "unchanged" below); convert every other one the scanner reports.
 
 | Apache FOP | Facturely | Notes |
 |---|---|---|
-| `fox:alt-text` | `fx:alttext` | Alternate text of images and graphics in tagged PDF (PDF/UA). |
+| `fox:alt-text` | unchanged, or `fx:alttext` | Alternate text of images and graphics in tagged PDF (PDF/UA). |
 | `fox:header` (header cells in tagged PDF) | `fx:headers`, `fx:scope` | Header-cell references and scope in tagged PDF. |
-| `fox:border-before-start-radius` and the other `fox:border-*-radius-*` | `fx:border-radius` | Rounded corners. One shorthand instead of per-corner attributes; check corners that differ. |
-| `fox:transform` | `fx:transform`, `fx:transform-origin` | Rotate, scale, skew an area. |
+| `fox:border-radius`, `fox:border-before-start-radius` and the other `fox:border-*-radius` | unchanged, or `fx:border-radius` | Rounded corners, one or two radii per corner as in FOP. |
+| `fox:transform` | `fx:transform` + `fx:transform-origin="0 0"` | **Convert it, do not leave it:** FOP transforms around the upper-left corner, Facturely around the centre by default. FOP lengths in `translate()` are millipoints: `translate(10000,0)` becomes `translate(10pt,0)`. |
 | `fox:bleed`, `fox:crop-offset`, `fox:crop-box` | `fx:bleed`, `fx:crop-offset`, `fx:printer-marks` | Crop marks and bleed. Per-side bleed values and mark colours are not supported yet. |
 | `fox:disable-column-balancing` | `fx:column-fill` | Turn column balancing on or off. |
 | `fox:orphan-content-limit`, `fox:widow-content-limit` (tables) | `fx:table-row-orphans`, `fx:table-row-widows` | Counted in rows, not in length: convert the length to a number of rows. |
